@@ -1,0 +1,8 @@
+RewriteEngine On
+
+# Serve existing files and directories directly
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+
+# Route API calls
+RewriteRule ^api/api\.php$ api/api.php [QSA,L]

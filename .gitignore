@@ -1,0 +1,16 @@
+# Dependencies
+node_modules/
+
+# Uploaded user complaint photos (keep directory placeholder)
+uploads/*
+!uploads/.gitkeep
+
+# Local DB credentials (never commit passwords to GitHub)
+api/config.local.php
+
+# OS & Editor files
+.DS_Store
+Thumbs.db
+*.log
+.vscode/
+.idea/

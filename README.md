@@ -34,7 +34,43 @@ To build cleaner, smarter, and more sustainable villages by transforming waste i
 
 ## 🛠️ Technology Stack
 
-Add the actual technologies used in your implementation here.
+- **Frontend:** HTML5, CSS3, Vanilla JavaScript
+- **Backend:** PHP 8+ REST-style API (`api/api.php`)
+- **Database:** MySQL (XAMPP) with auto-schema initialization (`api/db.php`)
+- **Localization:** 11 Indian languages split into modular files (`locales/`)
+
+## 📁 Project Structure
+
+```
+GramSwachh/
+├── index.html              # Application entry point
+├── start-server.bat        # XAMPP PHP + MySQL launcher
+├── .htaccess               # Apache routing rules
+├── .gitignore              # GitHub ignore rules
+├── api/                    # PHP + MySQL Backend
+│   ├── api.php             # API router (auth, pickups, complaints, points, CMS)
+│   ├── db.php              # MySQL connection, schema & seed data
+│   └── helpers.php         # Session, CSRF & state synchronization helpers
+├── assets/
+│   ├── css/
+│   │   └── styles.css      # Application styles
+│   └── js/
+│       ├── app.js          # Frontend logic & live backend sync
+│       └── data.js         # Reference categories & offline seed data
+├── locales/                # Individual language packs (11 languages)
+│   ├── english.js
+│   ├── hindi.js
+│   ├── kannada.js
+│   ├── telugu.js
+│   ├── tamil.js
+│   ├── marathi.js
+│   ├── bengali.js
+│   ├── gujarati.js
+│   ├── punjabi.js
+│   ├── malayalam.js
+│   └── odia.js
+└── uploads/                # Uploaded dumping evidence photos
+```
 
 ## 💡 Future Scope
 

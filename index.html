@@ -1,0 +1,1349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GramSwachh — Rural Waste Management & Circular Village Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/styles.css" />
+</head>
+<body>
+  <!-- Animated Background Eco & Garbage Particles -->
+  <div class="bg-particles" aria-hidden="true">
+    <span class="particle p1">♻️</span>
+    <span class="particle p2">🌿</span>
+    <span class="particle p3">🗑️</span>
+    <span class="particle p4">🌱</span>
+    <span class="particle p5">🔋</span>
+    <span class="particle p6">🚜</span>
+    <span class="particle p7">🍌</span>
+    <span class="particle p8">🧴</span>
+    <span class="particle p9">🔥</span>
+  </div>
+
+  <!-- Top Navigation Bar -->
+  <header class="top-nav">
+    <div class="nav-brand">
+      <div class="brand-bin-logo" aria-hidden="true" title="GramSwachh Smart Waste Bin">
+        <span class="bin-lid"></span>
+        <span class="bin-body">♻️</span>
+      </div>
+      <div>
+        <span class="brand-title">GramSwachh</span>
+        <span class="brand-sub" data-i18n="brandSub">Rural Waste &amp; Circular Economy</span>
+      </div>
+    </div>
+
+    <nav class="nav-links" aria-label="Main navigation">
+      <button class="nav-btn active" data-view="overview" data-i18n="navOverview">Overview &amp; Workflow</button>
+      <button class="nav-btn" data-view="classification" data-i18n="navWasteChart">Waste Chart</button>
+      <button class="nav-btn" data-view="villager" data-i18n="navVillager">Villager &amp; Collector App</button>
+      <button class="nav-btn" data-view="panchayat" data-i18n="navPanchayat">Panchayat Admin Portal</button>
+    </nav>
+
+    <div class="nav-actions">
+      <button type="button" class="offline-badge" id="syncStatusBadge" title="Connected continuously to GramSwachh PHP + SQLite Backend (click to sync now)">
+        <span class="pulse-dot"></span>
+        <span id="syncStatusText" data-i18n="offlineBadge">Offline-First Cached</span>
+        <span id="syncMetaTag" class="sync-meta-tag"></span>
+      </button>
+      <div class="nav-auth-group" id="navAuthGroup">
+        <button type="button" class="nav-auth-btn" id="navLoginOpenBtn">
+          <span data-i18n="btnNavLogin">🔐 Login / Register</span>
+        </button>
+        <div class="nav-user-pill hidden" id="navUserPill">
+          <span id="navUserBadgeText">🏡 Ramesh</span>
+          <button type="button" class="nav-logout-btn" id="navLogoutBtn" data-i18n="btnLogout">Logout</button>
+        </div>
+      </div>
+      <select id="langToggle" class="lang-select" aria-label="Select Language">
+        <option value="en">English (English)</option>
+        <option value="hi">हिन्दी (Hindi)</option>
+        <option value="te">తెలుగు (Telugu)</option>
+        <option value="ta">தமிழ் (Tamil)</option>
+        <option value="kn">ಕನ್ನಡ (Kannada)</option>
+        <option value="mr">मराठी (Marathi)</option>
+        <option value="bn">বাংলা (Bengali)</option>
+        <option value="gu">ગુજરાતી (Gujarati)</option>
+        <option value="pa">ਪੰਜਾਬੀ (Punjabi)</option>
+        <option value="ml">മലയാളം (Malayalam)</option>
+        <option value="or">ଓଡ଼ିଆ (Odia)</option>
+      </select>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main id="appMain">
+    <!-- Live Gram Panchayat Alert Ticker (Continuously Synced from PHP DB) -->
+    <div id="liveBroadcastBanner" class="live-broadcast-banner hidden" role="status" aria-live="polite">
+      <span class="broadcast-pill" data-i18n="liveBroadcastLabel">📢 Live Panchayat Alert</span>
+      <span id="liveBroadcastText" class="broadcast-text"></span>
+      <span id="liveBroadcastTime" class="broadcast-time"></span>
+    </div>
+
+    <!-- ==================== VIEW 1: OVERVIEW, WORKFLOW & SORTING LAB ==================== -->
+    <section id="view-overview" class="app-view active">
+      <!-- Hero Section -->
+      <div class="hero-card reveal">
+        <div class="hero-content">
+          <div class="hero-pill">
+            <span data-i18n="heroPill">🌾 Swachh Bharat Mission Grameen Aligned</span>
+          </div>
+          <h1 id="heroHeadline"><span data-i18n="heroH1Prefix">Turning Rural Waste into </span><span class="highlight-green" data-i18n="heroCompost">Compost</span>, <span class="highlight-amber" data-i18n="heroBiogas">Biogas</span> &amp; <span class="highlight-blue" data-i18n="heroValue">Value</span></h1>
+          <p class="hero-desc" data-i18n="heroDesc" data-i18n-html="true">
+            A digital bridge connecting <strong>rural households</strong>, <strong>waste collectors</strong>, <strong>Gram Panchayats</strong>, and <strong>recycling units</strong>. Segregate at source, schedule smart pickups, track resource recovery, and earn Green Points.
+          </p>
+          <div class="hero-cta-group">
+            <button class="btn btn-primary" data-jump="villager">
+              <span data-i18n="btnOpenVillager">📱 Open Villager &amp; Collector App</span>
+            </button>
+            <button class="btn btn-secondary" data-jump="panchayat">
+              <span data-i18n="btnPanchayatAdmin">🏛️ Panchayat Admin Dashboard</span>
+            </button>
+            <button class="btn btn-outline" id="jumpSortingGame">
+              <span data-i18n="btnPlaySorting">🎮 Play Waste Sorting Lab</span>
+            </button>
+          </div>
+          <div class="hero-stats-strip">
+            <div class="mini-stat">
+              <strong id="heroTotalWaste">2,985 kg</strong>
+              <span data-i18n="statSegregated">Segregated This Month</span>
+            </div>
+            <div class="mini-stat">
+              <strong id="heroSegRate">84%</strong>
+              <span data-i18n="statSegRate">Village Segregation Rate</span>
+            </div>
+            <div class="mini-stat">
+              <strong id="heroCompost">740 kg</strong>
+              <span data-i18n="statCompost">Organic Compost &amp; Biogas</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Animated Circular Waste Bin & Tractor Scene -->
+        <div class="hero-visual" aria-label="Animated rural waste sorting and collection illustration">
+          <div class="bins-showcase">
+            <div class="animated-bin bin-green" data-bin="Green" title="Household Organic (Wet) — Click to open bin!">
+              <div class="bin-cap"></div>
+              <div class="bin-trash-inside">🥬🍌</div>
+              <div class="bin-front">🥬<span data-i18n="binWet">Wet</span></div>
+              <div class="bin-foot-pedal"></div>
+            </div>
+            <div class="animated-bin bin-brown" data-bin="Brown" title="Agricultural &amp; Livestock — Click to open bin!">
+              <div class="bin-cap"></div>
+              <div class="bin-trash-inside">🌾🐄</div>
+              <div class="bin-front">🌾<span data-i18n="binAgri">Agri</span></div>
+              <div class="bin-foot-pedal"></div>
+            </div>
+            <div class="animated-bin bin-blue" data-bin="Blue" title="Recyclable Dry Waste — Click to open bin!">
+              <div class="bin-cap"></div>
+              <div class="bin-trash-inside">🧴🥫</div>
+              <div class="bin-front">🧴<span data-i18n="binDry">Dry</span></div>
+              <div class="bin-foot-pedal"></div>
+            </div>
+            <div class="animated-bin bin-red" data-bin="Red" title="Hazardous &amp; E-Waste — Click to open bin!">
+              <div class="bin-cap"></div>
+              <div class="bin-trash-inside">🔋🧪</div>
+              <div class="bin-front">🔋<span data-i18n="binHazard">Hazard</span></div>
+              <div class="bin-foot-pedal"></div>
+            </div>
+            <div class="animated-bin bin-black" data-bin="Black" title="Sanitary &amp; Biomedical — Click to open bin!">
+              <div class="bin-cap"></div>
+              <div class="bin-trash-inside">🩹💊</div>
+              <div class="bin-front">🩹<span data-i18n="binSanitary">Sanitary</span></div>
+              <div class="bin-foot-pedal"></div>
+            </div>
+          </div>
+
+          <!-- Animated Village Road & Enhanced Collection Tractor -->
+          <div class="village-road">
+            <div class="road-landscape">
+              <span class="tree t1">🌳</span>
+              <span class="field-crop c1">🌾</span>
+              <span class="field-crop c2">🌾</span>
+              <span class="tree t2">🌴</span>
+            </div>
+            <div class="road-line"></div>
+            <div class="tractor-runner">
+              <div class="tractor-rig">
+                <div class="tractor-exhaust">
+                  <span class="smoke s1"></span>
+                  <span class="smoke s2"></span>
+                  <span class="smoke s3"></span>
+                </div>
+                <div class="tractor-body">
+                  <span class="tractor-driver">🧑‍🌾</span>
+                  <span class="tractor-cab">🚜</span>
+                </div>
+                <div class="tractor-trailer">
+                  <div class="trailer-cargo">
+                    <span class="cargo-item c-veg">🥬</span>
+                    <span class="cargo-item c-dung">🌾</span>
+                    <span class="cargo-item c-jug">🧴</span>
+                    <span class="cargo-item c-bag">🗑️</span>
+                  </div>
+                  <div class="trailer-chassis"></div>
+                  <div class="trailer-wheels">
+                    <span class="trailer-wheel">⚙️</span>
+                  </div>
+                </div>
+                <div class="tractor-dust">
+                  <span class="dust d1"></span>
+                  <span class="dust d2"></span>
+                </div>
+              </div>
+              <span class="tractor-tag" data-i18n="tractorTag">Ward 3 Segregated Pickup</span>
+            </div>
+            <div class="facility-stops">
+              <span data-i18n="stopWards">🏡 Village Wards</span>
+              <span>➔</span>
+              <span data-i18n="stopMRF">♻️ MRF &amp; Biogas Hub</span>
+              <span>➔</span>
+              <span data-i18n="stopManure">🌱 Farm Manure</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5-Stage Operational Workflow -->
+      <div class="section-header reveal">
+        <span class="section-tag" data-i18n="wfTag">System Architecture &amp; Flow</span>
+        <h2 data-i18n="wfTitle">5-Stage Operational Workflow</h2>
+        <p data-i18n="wfSub">From household source segregation to Gram Panchayat resource recovery and Green Point rewards.</p>
+      </div>
+
+      <div class="workflow-grid">
+        <article class="workflow-card reveal" style="--delay: 0.05s">
+          <div class="step-badge">Step 1</div>
+          <div class="wf-icon">🏡</div>
+          <h3 data-i18n="step1Title">User Onboarding &amp; Waste Identification</h3>
+          <ul>
+            <li data-i18n="step1Li1">Villagers, farmers, and shopkeepers register using their household or ward number.</li>
+            <li data-i18n="step1Li2">Identify waste using simple visual icons, local language labels, or quick search.</li>
+          </ul>
+        </article>
+
+        <article class="workflow-card reveal" style="--delay: 0.12s">
+          <div class="step-badge">Step 2</div>
+          <div class="wf-icon">🗑️</div>
+          <h3 data-i18n="step2Title">Source Segregation &amp; Pickup Request</h3>
+          <ul>
+            <li data-i18n="step2Li1">Separate waste at home into designated bins (wet, dry, agricultural, hazardous, sanitary).</li>
+            <li data-i18n="step2Li2">Log waste type &amp; approximate weight (kg) to schedule doorstep pickup or find nearest drop-off bin.</li>
+          </ul>
+        </article>
+
+        <article class="workflow-card reveal" style="--delay: 0.19s">
+          <div class="step-badge">Step 3</div>
+          <div class="wf-icon">🚜</div>
+          <h3 data-i18n="step3Title">Smart Routing &amp; Collection</h3>
+          <ul>
+            <li data-i18n="step3Li1">System groups pickup requests by village ward and waste category.</li>
+            <li data-i18n="step3Li2">Collectors receive optimized schedules so wet goes to compost pits &amp; dry goes to MRF without mixing.</li>
+          </ul>
+        </article>
+
+        <article class="workflow-card reveal" style="--delay: 0.26s">
+          <div class="step-badge">Step 4</div>
+          <div class="wf-icon">⚙️</div>
+          <h3 data-i18n="step4Title">Processing &amp; Resource Tracking</h3>
+          <ul>
+            <li data-i18n="step4Li1">Facility operators (compost centers, biogas plants, scrap dealers) log incoming segregated waste.</li>
+            <li data-i18n="step4Li2">Tracks exact conversion into organic compost, clean biogas, or recycled road-building plastic.</li>
+          </ul>
+        </article>
+
+        <article class="workflow-card reveal" style="--delay: 0.33s">
+          <div class="step-badge">Step 5</div>
+          <div class="wf-icon">🏆</div>
+          <h3 data-i18n="step5Title">Rewards &amp; Panchayat Dashboard</h3>
+          <ul>
+            <li data-i18n="step5Li1">Households earn Green Points for regular segregation, redeemable for free organic compost.</li>
+            <li data-i18n="step5Li2">Village administrators view live cleanliness metrics, category volumes, and dumping reports.</li>
+          </ul>
+        </article>
+      </div>
+
+      <!-- ==================== ANIMATED WASTE SORTING LAB SIMULATOR ==================== -->
+      <div id="wasteSortingSection" class="sorting-lab-card reveal" style="margin-top: 2.5rem;">
+        <div class="sorting-lab-head">
+          <div>
+            <span class="section-tag" data-i18n="labTag">🎮 Live Garbage Theme Animation &amp; Simulation</span>
+            <h2 data-i18n="labTitle">Interactive Village Waste Sorting Lab</h2>
+            <p data-i18n="labDesc">Click any incoming rural waste item on the motorized conveyor to launch it into its designated village bin. Watch the bin lid flip open, enjoy particle bursts, and boost your Gram Cleanliness Score!</p>
+          </div>
+          <div class="sorting-stats-panel">
+            <div class="sort-stat">
+              <span class="stat-lbl" data-i18n="scoreLabel">Clean Score</span>
+              <strong id="simScore">0 pts</strong>
+            </div>
+            <div class="sort-stat">
+              <span class="stat-lbl" data-i18n="streakLabel">Streak</span>
+              <strong id="simStreak">🔥 0</strong>
+            </div>
+            <div class="sort-stat">
+              <span class="stat-lbl" data-i18n="divertedLabel">Waste Diverted</span>
+              <strong id="simDiverted">0 kg</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- Conveyor Belt Animation Area -->
+        <div class="conveyor-wrapper">
+          <div class="conveyor-motor">
+            <span class="gear g1">⚙️</span>
+            <span class="gear g2">⚙️</span>
+            <span class="motor-label" data-i18n="motorLabel">Motorized Village Conveyor</span>
+          </div>
+          <div class="conveyor-track">
+            <div class="conveyor-rollers" id="conveyorRollers"></div>
+            <div class="conveyor-items-row" id="conveyorItems">
+              <!-- Animated items dynamically injected -->
+            </div>
+          </div>
+        </div>
+
+        <!-- 5 Drop Target Bins with physics lids & animations -->
+        <div class="sorting-target-bins" id="sortingTargetBins">
+          <div class="sort-bin-target bin-target-green" data-target-bin="Green" data-cat="Household Organic (Wet)" title="Click to toss wet organic here">
+            <div class="target-lid"></div>
+            <div class="target-trash-preview">🥬🍌</div>
+            <div class="target-body">
+              <span class="bin-icon">🥬</span>
+              <strong>Green Bin</strong>
+              <small>Wet Organic</small>
+              <span class="bin-counter" id="count-Green">0 items</span>
+            </div>
+          </div>
+
+          <div class="sort-bin-target bin-target-brown" data-target-bin="Brown" data-cat="Agricultural & Livestock" title="Click to toss agricultural & livestock here">
+            <div class="target-lid"></div>
+            <div class="target-trash-preview">🌾🐄</div>
+            <div class="target-body">
+              <span class="bin-icon">🌾</span>
+              <strong>Brown Bin</strong>
+              <small>Agri &amp; Dung</small>
+              <span class="bin-counter" id="count-Brown">0 items</span>
+            </div>
+          </div>
+
+          <div class="sort-bin-target bin-target-blue" data-target-bin="Blue" data-cat="Recyclable Dry Waste" title="Click to toss dry recyclable here">
+            <div class="target-lid"></div>
+            <div class="target-trash-preview">🧴🥫</div>
+            <div class="target-body">
+              <span class="bin-icon">🧴</span>
+              <strong>Blue Bin</strong>
+              <small>Dry Plastic/Metal</small>
+              <span class="bin-counter" id="count-Blue">0 items</span>
+            </div>
+          </div>
+
+          <div class="sort-bin-target bin-target-red" data-target-bin="Red" data-cat="Hazardous & E-Waste" title="Click to toss hazardous waste here">
+            <div class="target-lid"></div>
+            <div class="target-trash-preview">🔋🧪</div>
+            <div class="target-body">
+              <span class="bin-icon">🔋</span>
+              <strong>Red Bin</strong>
+              <small>Hazardous/E-Waste</small>
+              <span class="bin-counter" id="count-Red">0 items</span>
+            </div>
+          </div>
+
+          <div class="sort-bin-target bin-target-black" data-target-bin="Black" data-cat="Sanitary & Biomedical" title="Click to toss sanitary waste here">
+            <div class="target-lid"></div>
+            <div class="target-trash-preview">🩹💊</div>
+            <div class="target-body">
+              <span class="bin-icon">🩹</span>
+              <strong>Black Bin</strong>
+              <small>Sanitary/Medical</small>
+              <span class="bin-counter" id="count-Black">0 items</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="sorting-controls">
+          <div class="sorting-feedback" id="sortingFeedback">
+            <span>💡 <strong>Tip:</strong> Click any moving garbage item on the conveyor to sort it into the right bin!</span>
+          </div>
+          <button type="button" id="spawnMoreTrashBtn" class="btn btn-secondary btn-sm">
+            <span data-i18n="btnFeedTrash">⚡ Feed More Waste Items</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: RURAL WASTE CLASSIFICATION CHART ==================== -->
+    <section id="view-classification" class="app-view">
+      <div class="section-header">
+        <span class="section-tag" data-i18n="chartTag">Offline-First Database &amp; Color Consistency</span>
+        <h2 data-i18n="chartTitle">Rural Waste Classification Chart</h2>
+        <p data-i18n="chartSub">Standardized 5-bin color system synced across mobile buttons, physical village bins, and Panchayat analytics.</p>
+      </div>
+
+      <div class="filter-bar">
+        <input type="text" id="wasteSearchInput" class="search-input" data-i18n-placeholder="searchPlaceholder" placeholder="Search waste (e.g., cow dung, plastic, battery)..." />
+        <div class="bin-filter-pills" id="binFilterPills">
+          <button class="pill active" data-bin="All" data-i18n="filterAll">All Bins</button>
+          <button class="pill pill-green" data-bin="Green" data-i18n="filterGreen">🟢 Green (Wet)</button>
+          <button class="pill pill-brown" data-bin="Brown" data-i18n="filterBrown">🟤 Brown/Yellow (Agri)</button>
+          <button class="pill pill-blue" data-bin="Blue" data-i18n="filterBlue">🔵 Blue (Dry)</button>
+          <button class="pill pill-red" data-bin="Red" data-i18n="filterRed">🔴 Red (Hazard)</button>
+          <button class="pill pill-black" data-bin="Black" data-i18n="filterBlack">⚫ Black/Yellow (Sanitary)</button>
+        </div>
+      </div>
+
+      <!-- Visual Cards Grid -->
+      <div class="waste-cards-grid" id="wasteCardsGrid"></div>
+
+      <!-- Full Structured Classification Table -->
+      <div class="panel-card table-panel">
+        <div class="panel-head">
+          <h3 data-i18n="matrixTitle">Complete Rural Waste Classification Matrix</h3>
+          <span class="badge-info" data-i18n="matrixBadge">Synced with LocalStorage</span>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th data-i18n="thCat">Waste Category</th>
+                <th data-i18n="thExamples">Common Rural Examples</th>
+                <th data-i18n="thColor">Recommended Bin Color</th>
+                <th data-i18n="thMethod">App-Suggested Processing Method</th>
+                <th data-i18n="thOutput">Final Output / Value</th>
+              </tr>
+            </thead>
+            <tbody id="classificationTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: VILLAGER & COLLECTOR MOBILE SIMULATOR ==================== -->
+    <section id="view-villager" class="app-view">
+      <!-- Villager Auth Lock Mount (when logged out) -->
+      <div id="villagerAuthGate" class="auth-gate-wrap hidden">
+        <div id="villagerAuthMount"></div>
+      </div>
+
+      <div id="villagerWorkspace">
+      <div class="section-header">
+        <span class="section-tag" data-i18n="villagerTag">Part 1: Field &amp; Household Interface</span>
+        <h2 data-i18n="villagerTitle">Villager &amp; Collector App</h2>
+        <p data-i18n="villagerSub">Register your household, identify waste, book a doorstep pickup, or switch to Collector Mode for one-tap verification.</p>
+      </div>
+
+      <div class="villager-layout">
+        <!-- Left: Household Profile & Green Points -->
+        <div class="panel-card household-card">
+          <div class="panel-head">
+            <h3 data-i18n="hhCardTitle">🏡 Household Profile</h3>
+            <span class="points-badge">🌟 <strong id="userGreenPoints">240</strong> <span data-i18n="hhPointsPrefix">Green Points</span></span>
+          </div>
+
+          <!-- Live Earnings & Withdrawal Mini Strip -->
+          <div class="hh-wallet-strip">
+            <div class="hh-w-stat earned">
+              <span data-i18n="statShortEarned">Total Earned</span>
+              <strong id="hhTotalEarned">+240 pts</strong>
+            </div>
+            <div class="hh-w-stat withdrawn">
+              <span data-i18n="statShortWithdrawn">Withdrawn</span>
+              <strong id="hhTotalWithdrawn">0 pts</strong>
+            </div>
+            <div class="hh-w-stat value">
+              <span data-i18n="statCashValue">Cash Value</span>
+              <strong id="hhCashValue">₹120</strong>
+            </div>
+          </div>
+
+          <div class="last-earned-banner" id="lastEarnedBanner">
+            <span id="lastEarnedText">✨ +40 pts earned (REQ-105)</span>
+            <button type="button" class="btn-jump-withdraw" id="jumpWithdrawBtn" data-i18n="btnJumpWithdraw">Withdraw ↓</button>
+          </div>
+          <form id="householdForm" class="stack-form">
+            <div class="form-row">
+              <label>
+                <span data-i18n="labelName">Resident / Farmer Name</span>
+                <input type="text" id="hhName" value="Ramesh Kumar" required />
+              </label>
+              <label>
+                <span data-i18n="labelRole">Role</span>
+                <select id="hhRole">
+                  <option value="Villager" data-i18n="roleVillager">Villager</option>
+                  <option value="Farmer" selected data-i18n="roleFarmer">Farmer</option>
+                  <option value="Shopkeeper" data-i18n="roleShopkeeper">Shopkeeper</option>
+                </select>
+              </label>
+            </div>
+            <div class="form-row">
+              <label>
+                <span data-i18n="labelWard">Village Ward</span>
+                <select id="hhWard">
+                  <option value="Ward 1">Ward 1 (East)</option>
+                  <option value="Ward 2">Ward 2 (Market)</option>
+                  <option value="Ward 3" selected>Ward 3 (Farm Belt)</option>
+                  <option value="Ward 4">Ward 4 (School Road)</option>
+                  <option value="Ward 5">Ward 5 (River Side)</option>
+                  <option value="Ward 6">Ward 6 (North)</option>
+                </select>
+              </label>
+              <label>
+                <span data-i18n="labelHouse">House / Plot No.</span>
+                <input type="text" id="hhNumber" value="H-304" required />
+              </label>
+            </div>
+            <button type="submit" class="btn btn-secondary btn-sm" data-i18n="btnUpdateReg">Update Registration</button>
+          </form>
+
+          <hr class="divider" />
+
+          <!-- Rewards Redemption -->
+          <div class="rewards-box">
+            <h4 data-i18n="rewardsTitle">🎁 Redeem Green Points</h4>
+            <p class="muted-text" data-i18n="rewardsSub">Earn +10 pts/kg for verified segregated waste. Redeem for village-made compost!</p>
+            <div class="reward-item">
+              <div>
+                <strong data-i18n="reward1Title">10 kg Organic Compost Bag</strong>
+                <span data-i18n="reward1Cost">Cost: 100 Green Points</span>
+              </div>
+              <button type="button" class="btn btn-primary btn-sm" id="redeemCompostBtn" data-i18n="btnRedeem">Redeem</button>
+            </div>
+            <div class="reward-item">
+              <div>
+                <strong data-i18n="reward2Title">Vermicompost Starter Kit</strong>
+                <span data-i18n="reward2Cost">Cost: 180 Green Points</span>
+              </div>
+              <button type="button" class="btn btn-secondary btn-sm" id="redeemKitBtn" data-i18n="btnRedeem">Redeem</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Middle: Schedule Pickup or Report Dumping -->
+        <div class="panel-card">
+          <div class="sub-tabs">
+            <button class="sub-tab active" data-subtab="pickup" data-i18n="tabPickup">📅 Schedule Pickup</button>
+            <button class="sub-tab" data-subtab="report-dump" data-i18n="tabReportDump">📸 Report Open Dumping</button>
+          </div>
+
+          <form id="pickupForm" class="stack-form sub-panel active" data-panel="pickup">
+            <label>
+              <span data-i18n="labelSelectCat">Select Segregated Waste Category (Color-Coded)</span>
+              <div class="bin-radio-grid" id="pickupBinSelector">
+                <label class="bin-radio bin-green">
+                  <input type="radio" name="pickupCat" value="Household Organic (Wet)" checked />
+                  <span data-i18n="radioWet">🟢 Wet Organic</span>
+                </label>
+                <label class="bin-radio bin-brown">
+                  <input type="radio" name="pickupCat" value="Agricultural & Livestock" />
+                  <span data-i18n="radioAgri">🟤 Agri &amp; Dung</span>
+                </label>
+                <label class="bin-radio bin-blue">
+                  <input type="radio" name="pickupCat" value="Recyclable Dry Waste" />
+                  <span data-i18n="radioDry">🔵 Dry Plastic/Metal</span>
+                </label>
+                <label class="bin-radio bin-red">
+                  <input type="radio" name="pickupCat" value="Hazardous & E-Waste" />
+                  <span data-i18n="radioHazard">🔴 Hazardous/E-Waste</span>
+                </label>
+                <label class="bin-radio bin-black">
+                  <input type="radio" name="pickupCat" value="Sanitary & Biomedical" />
+                  <span data-i18n="radioSanitary">⚫ Sanitary</span>
+                </label>
+              </div>
+            </label>
+
+            <div class="form-row">
+              <label>
+                <span data-i18n="labelQty">Approx. Quantity (kg)</span>
+                <input type="number" id="pickupWeight" min="1" max="500" value="12" required />
+              </label>
+              <label>
+                <span data-i18n="labelMode">Collection Mode</span>
+                <select id="pickupMode">
+                  <option value="Doorstep Pickup" data-i18n="modeDoorstep">Doorstep Pickup</option>
+                  <option value="Community Drop-off Bin" data-i18n="modeDropoff">Community Drop-off Bin</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="guidance-tip" id="pickupGuidanceTip">
+              💡 <strong>Tip:</strong> Put vegetable peels &amp; food scraps in the <strong>Green Bin</strong>. Sent to Community Vermicompost Pit.
+            </div>
+
+            <button type="submit" class="btn btn-primary" id="btnSubmitPickup">
+              <span data-i18n="btnSubmitPickup">🚀 Submit Pickup Request</span>
+            </button>
+          </form>
+
+          <form id="dumpingReportForm" class="stack-form sub-panel" data-panel="report-dump">
+            <label>
+              <span data-i18n="labelLocation">Location / Landmark</span>
+              <input type="text" id="dumpLocation" data-i18n-placeholder="placeholderLocation" placeholder="e.g., Near Ward 4 Canal Bridge" required />
+            </label>
+            <label>
+              <span data-i18n="labelDumpWard">Ward</span>
+              <select id="dumpWard">
+                <option value="Ward 1">Ward 1</option>
+                <option value="Ward 2">Ward 2</option>
+                <option value="Ward 3">Ward 3</option>
+                <option value="Ward 4" selected>Ward 4</option>
+                <option value="Ward 5">Ward 5</option>
+                <option value="Ward 6">Ward 6</option>
+              </select>
+            </label>
+            <label>
+              <span data-i18n="labelDumpDesc">Description of Mixed / Illegal Dumping</span>
+              <textarea id="dumpDesc" rows="3" data-i18n-placeholder="placeholderDumpDesc" placeholder="Plastic and farm waste dumped near water channel..." required></textarea>
+            </label>
+
+            <!-- Photo Upload & Evidence Section -->
+            <div class="dump-photo-section">
+              <label>
+                <span data-i18n="labelDumpPhoto">📸 Upload Photo of Open Dumping</span>
+              </label>
+              <div class="photo-dropzone" id="dumpDropzone" title="Click or drop an image file">
+                <input type="file" id="dumpPhotoInput" accept="image/*" class="file-input-hidden" />
+                <div class="dropzone-content" id="dropzoneEmpty">
+                  <span class="dropzone-ico">📷</span>
+                  <div class="dropzone-text">
+                    <strong data-i18n="dropzonePromptText">Click or Drag &amp; Drop Photo Here</strong>
+                    <span class="muted-text" data-i18n="dropzoneHint">Supports JPG, PNG, WebP or Camera capture</span>
+                  </div>
+                </div>
+                <div class="dropzone-preview hidden" id="dropzonePreview">
+                  <img id="dumpPreviewImg" src="" alt="Dump site preview" />
+                  <button type="button" class="btn-remove-photo" id="btnRemovePhoto" title="Remove photo">✕</button>
+                </div>
+              </div>
+
+              <!-- Quick Sample Evidence Picker -->
+              <div class="sample-evidence-row">
+                <span class="sample-label" data-i18n="samplePhotoLabel">Or select evidence sample:</span>
+                <div class="sample-chips" id="samplePhotoChips">
+                  <button type="button" class="sample-chip" data-sample="canal" data-i18n="chipCanal">🌊 Canal Dump</button>
+                  <button type="button" class="sample-chip" data-sample="roadside" data-i18n="chipRoad">🛣️ Roadside Plastic</button>
+                  <button type="button" class="sample-chip" data-sample="farm" data-i18n="chipFarm">🌾 Farm Perimeter</button>
+                </div>
+              </div>
+            </div>
+
+            <div style="display:flex;gap:0.6rem;flex-wrap:wrap;align-items:center;">
+              <button type="submit" class="btn btn-danger" id="btnSubmitDump" data-i18n="btnSubmitDump">Submit Dumping Complaint</button>
+              <button type="button" class="btn btn-outline hidden" id="btnCancelDumpEdit">✕ Cancel Edit</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Right: Collector Route & One-Tap Verification -->
+        <div class="panel-card collector-card">
+          <div class="panel-head">
+            <h3 data-i18n="collectorTitle">🚜 Collector Interface</h3>
+            <span class="badge-live" data-i18n="badgeOptimized">Optimized Route</span>
+          </div>
+          <p class="muted-text" data-i18n="collectorDesc" data-i18n-html="true">Requests are grouped by Ward &amp; Category so wet and dry waste never mix. Tap <strong>Mark Collected</strong> to verify and award Green Points.</p>
+          <div class="collector-list" id="collectorQueueList"></div>
+        </div>
+      </div>
+
+      <!-- Live Status Tracker for Citizen Open Dumping Reports -->
+      <div class="panel-card my-complaints-panel reveal visible" id="myComplaintsTracker">
+        <div class="panel-head" style="margin-bottom: 0.65rem;">
+          <div>
+            <h3 data-i18n="myComplaintsTitle" style="margin: 0;">📸 My Submitted Dumping Reports (Live Status)</h3>
+            <p class="muted-text" data-i18n="myComplaintsSub" style="margin: 0.2rem 0 0;">Status updates automatically as the Gram Panchayat cleans reported spots.</p>
+          </div>
+          <span class="badge-live" id="myComplaintsCountBadge">0</span>
+        </div>
+        <div id="myComplaintsList" class="my-complaints-list"></div>
+      </div>
+
+      <!-- ==================== GREEN POINTS EARNINGS, WITHDRAWAL & LEDGER SECTION ==================== -->
+      <div class="wallet-section reveal visible" id="pointsWalletSection">
+        <div class="panel-head wallet-head">
+          <div>
+            <span class="section-tag" data-i18n="walletTag">🌿 Rewards &amp; Cash-Out Ledger</span>
+            <h3 data-i18n="walletTitle">Green Points Earnings &amp; Withdrawal Section</h3>
+            <p class="muted-text" data-i18n="walletSub">Track every point earned from verified pickups and withdraw via UPI, Gram Panchayat Cash Counter, Tax Rebate, or Compost Vouchers (10 pts = ₹5).</p>
+          </div>
+          <span class="badge-live" id="walletLastGainBadge">✨ +0 pts</span>
+        </div>
+
+        <!-- 3 Wallet KPI Cards -->
+        <div class="wallet-kpi-grid">
+          <div class="wallet-kpi w-earned">
+            <span class="w-lbl" data-i18n="statTotalEarned">Total Points Earned</span>
+            <strong id="walletTotalEarned">+240 pts</strong>
+            <small id="walletEarnedSub" class="muted-text">All verified segregation credits</small>
+          </div>
+          <div class="wallet-kpi w-withdrawn">
+            <span class="w-lbl" data-i18n="statTotalWithdrawn">Total Withdrawn / Redeemed</span>
+            <strong id="walletTotalWithdrawn">0 pts</strong>
+            <small id="walletWithdrawnRupees" class="muted-text">₹0 value claimed</small>
+          </div>
+          <div class="wallet-kpi w-balance">
+            <span class="w-lbl" data-i18n="statWalletBalance">Available Withdrawable Balance</span>
+            <strong id="walletBalancePts">240 pts</strong>
+            <small id="walletBalanceRupees" class="muted-text">Worth ₹120 incentive / 2 Compost Bags</small>
+          </div>
+        </div>
+
+        <!-- Split Screen: Left Withdraw Form | Right Earned & Withdrawal Ledger -->
+        <div class="wallet-split">
+          <div class="wallet-subcard">
+            <h4 data-i18n="withdrawFormTitle">💰 Withdraw Green Points</h4>
+            <form id="withdrawForm" class="stack-form">
+              <label>
+                <span data-i18n="labelWithdrawMethod">Withdrawal Method</span>
+                <select id="withdrawMethod">
+                  <option value="Direct UPI / DBT Transfer" data-i18n="methodUpi">📲 Direct UPI / Bank DBT Transfer (₹5 per 10 pts)</option>
+                  <option value="Panchayat Compost Voucher" data-i18n="methodCompostVoucher">🌿 Panchayat Compost Manure Voucher (100 pts = 10 kg Bag)</option>
+                  <option value="Gram Panchayat Water/Tax Rebate" data-i18n="methodTaxRebate">💧 Gram Panchayat Water / House Tax Rebate</option>
+                  <option value="Panchayat Cash Counter" data-i18n="methodCashCounter">💵 Panchayat Office Cash Counter Payout</option>
+                </select>
+              </label>
+
+              <div>
+                <label>
+                  <span data-i18n="labelWithdrawPts">Points to Withdraw (Min 10 pts)</span>
+                  <input type="number" id="withdrawPoints" min="10" step="10" value="100" required />
+                </label>
+                <div class="withdraw-presets" id="withdrawPresets">
+                  <button type="button" class="preset-chip" data-pts="50">50 pts (₹25)</button>
+                  <button type="button" class="preset-chip active" data-pts="100">100 pts (₹50)</button>
+                  <button type="button" class="preset-chip" data-pts="200">200 pts (₹100)</button>
+                  <button type="button" class="preset-chip" data-pts="max" data-i18n="btnMaxPts">Max</button>
+                </div>
+              </div>
+
+              <label>
+                <span data-i18n="labelWithdrawAccount">UPI ID / Bank Account / Panchayat Voucher ID</span>
+                <input type="text" id="withdrawAccount" data-i18n-placeholder="placeholderWithdrawAcc" placeholder="e.g., ramesh@upi or Ward 3 Voucher" value="ramesh@upi" required />
+              </label>
+
+              <div class="withdraw-preview-box" id="withdrawPreviewBox">
+                <span id="withdrawPreviewNote">💸 Withdrawing <strong>100 pts</strong> → <strong>₹50</strong> Direct Payout</span>
+              </div>
+
+              <button type="submit" class="btn btn-primary" id="btnWithdrawSubmit" data-i18n="btnWithdrawSubmit">💸 Request Point Withdrawal</button>
+            </form>
+          </div>
+
+          <div class="wallet-subcard">
+            <div class="panel-head" style="margin-bottom: 0.75rem;">
+              <h4 data-i18n="ledgerTitle" style="margin: 0;">📜 Points Earned &amp; Withdrawal History</h4>
+              <span class="badge-info" id="ledgerCountBadge">3 entries</span>
+            </div>
+            <div class="table-wrap wallet-ledger-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th data-i18n="thTxType">Type</th>
+                    <th data-i18n="thTxDesc">Details</th>
+                    <th data-i18n="thTxPts">Points</th>
+                    <th data-i18n="thTxVal">Value</th>
+                    <th data-i18n="thTxStatus">Status</th>
+                  </tr>
+                </thead>
+                <tbody id="pointsLedgerBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 4: PANCHAYAT ADMIN WEB PORTAL ==================== -->
+    <section id="view-panchayat" class="app-view">
+      <!-- Panchayat Admin Auth Lock Mount (requires Admin role) -->
+      <div id="panchayatAuthGate" class="auth-gate-wrap hidden">
+        <div id="panchayatRoleNotice" class="auth-role-notice hidden" data-i18n="adminRoleNotice">
+          ⚠️ You are currently signed in as a Villager. Sign in with a Gram Panchayat Admin account to unlock village controls.
+        </div>
+        <div id="panchayatAuthMount"></div>
+      </div>
+
+      <div class="panchayat-shell" id="panchayatWorkspace">
+        <!-- Left Navigation Sidebar -->
+        <aside class="admin-sidebar">
+          <div class="sidebar-title" data-i18n="adminSidebarTitle">Gram Panchayat Portal</div>
+          <button class="side-btn active" data-admin-tab="analytics" data-i18n="tabAnalytics">📊 Analytics Dashboard</button>
+          <button class="side-btn" data-admin-tab="dispatch" data-i18n="tabDispatch">🚜 Dispatch &amp; Complaints</button>
+          <button class="side-btn" data-admin-tab="recovery" data-i18n="tabRecovery">⚙️ Resource Recovery Log</button>
+          <button class="side-btn" data-admin-tab="cms" data-i18n="tabCMS">📝 Waste Guide CMS</button>
+        </aside>
+
+        <!-- Admin Content Area -->
+        <div class="admin-content">
+          <!-- TAB 1: PANCHAYAT ANALYTICS DASHBOARD -->
+          <div class="admin-panel active" id="admin-analytics">
+            <div class="panel-head">
+              <div>
+                <h2 data-i18n="dashTitle">Panchayat Analytics Dashboard</h2>
+                <p class="muted-text" data-i18n="dashSub">Live village cleanliness metrics, waste breakdown, and ward-level segregation performance.</p>
+              </div>
+              <span class="badge-live" data-i18n="badgeLive">Live Synced</span>
+            </div>
+
+            <!-- 4 KPI Cards -->
+            <div class="kpi-grid">
+              <div class="kpi-card kpi-green">
+                <span class="kpi-label" data-i18n="kpiTotalWaste">Total Waste Collected</span>
+                <strong class="kpi-value" id="kpiTotalWaste">2,985 kg</strong>
+                <span class="kpi-sub" data-i18n="kpiTotalSub">100% Category Tracked</span>
+              </div>
+              <div class="kpi-card kpi-blue">
+                <span class="kpi-label" data-i18n="kpiSegRate">Segregation Rate</span>
+                <strong class="kpi-value" id="kpiSegRate">84%</strong>
+                <span class="kpi-sub" data-i18n="kpiSegSub">+26% vs pre-app baseline</span>
+              </div>
+              <div class="kpi-card kpi-brown">
+                <span class="kpi-label" data-i18n="kpiRecovery">Compost &amp; Biogas Output</span>
+                <strong class="kpi-value" id="kpiRecovery">740 kg</strong>
+                <span class="kpi-sub" data-i18n="kpiRecoverySub">Manure + Bio-slurry + Gas</span>
+              </div>
+              <div class="kpi-card kpi-red">
+                <span class="kpi-label" data-i18n="kpiComplaints">Pending Complaints</span>
+                <strong class="kpi-value" id="kpiComplaints">2</strong>
+                <span class="kpi-sub" data-i18n="kpiComplaintsSub">Open Dumping Reports</span>
+              </div>
+            </div>
+
+            <!-- Two Interactive Charts -->
+            <div class="charts-grid">
+              <div class="panel-card">
+                <h3 data-i18n="chartBreakdown">Waste Breakdown by Category</h3>
+                <div class="pie-chart-container">
+                  <svg id="wastePieSvg" viewBox="0 0 220 220" class="pie-svg" aria-label="Waste Breakdown Pie Chart"></svg>
+                  <div id="wastePieLegend" class="pie-legend"></div>
+                </div>
+              </div>
+
+              <div class="panel-card">
+                <h3 data-i18n="chartWardComp">Ward Comparison — Segregation Rate (%)</h3>
+                <p class="muted-text" data-i18n="chartWardSub">Highlights top-performing wards and wards needing awareness drives.</p>
+                <div id="wardBarChart" class="bar-chart"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 2: PICKUP & COLLECTOR DISPATCH MANAGEMENT -->
+          <div class="admin-panel" id="admin-dispatch">
+            <div class="panel-head">
+              <div>
+                <h2 data-i18n="dispatchTitle">Pickup &amp; Collector Dispatch Management</h2>
+                <p class="muted-text" data-i18n="dispatchSub">Bulk-assign ward requests to tractors and resolve open dumping complaints.</p>
+              </div>
+            </div>
+
+            <!-- Bulk Assign Tool -->
+            <div class="bulk-assign-bar">
+              <span data-i18n="bulkTool"><strong>Bulk Assign Tool:</strong></span>
+              <select id="bulkWard">
+                <option value="Ward 3">Ward 3 (Farm Belt)</option>
+                <option value="Ward 1">Ward 1 (East)</option>
+                <option value="Ward 2">Ward 2 (Market)</option>
+                <option value="Ward 4">Ward 4 (School Road)</option>
+                <option value="Ward 5">Ward 5 (River Side)</option>
+                <option value="Ward 6">Ward 6 (North)</option>
+              </select>
+              <select id="bulkCategory">
+                <option value="All">All Categories</option>
+                <option value="Agricultural & Livestock">Agricultural &amp; Livestock</option>
+                <option value="Household Organic (Wet)">Household Organic (Wet)</option>
+                <option value="Recyclable Dry Waste">Recyclable Dry Waste</option>
+                <option value="Hazardous & E-Waste">Hazardous &amp; E-Waste</option>
+              </select>
+              <select id="bulkTractor">
+                <option value="Tractor-01 (Raju)">Tractor-01 (Raju)</option>
+                <option value="E-Cart-02 (Meena)">E-Cart-02 (Meena)</option>
+                <option value="HazVan-03 (Suresh)">HazVan-03 (Suresh)</option>
+              </select>
+              <button type="button" id="bulkAssignBtn" class="btn btn-primary btn-sm" data-i18n="btnAssignGroup">Assign Group</button>
+            </div>
+
+            <div class="split-screen">
+              <!-- Left: Searchable Dispatch Table -->
+              <div class="panel-card">
+                <div class="panel-head">
+                  <h3 data-i18n="activeRequestsTitle">Active Pickup Requests</h3>
+                  <input type="text" id="dispatchSearch" class="search-input-sm" data-i18n-placeholder="filterDispatchPlaceholder" placeholder="Filter ward or waste..." />
+                </div>
+                <div class="table-wrap">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th data-i18n="thWardHouse">Ward / House</th>
+                        <th data-i18n="thCategory">Category</th>
+                        <th data-i18n="thWeight">Weight</th>
+                        <th data-i18n="thAssignedTo">Assigned To</th>
+                        <th data-i18n="thStatus">Status</th>
+                      </tr>
+                    </thead>
+                    <tbody id="dispatchTableBody"></tbody>
+                  </table>
+                </div>
+              </div>
+
+              <!-- Right: Interactive Ward Map -->
+              <div class="panel-card">
+                <h3 data-i18n="wardMapTitle">Interactive Village Ward Map</h3>
+                <div class="ward-map-box">
+                  <svg viewBox="0 0 360 240" class="ward-map-svg" aria-label="Village Ward Map">
+                    <rect x="10" y="10" width="105" height="100" rx="10" class="ward-zone" data-ward="Ward 1"></rect>
+                    <text x="62" y="55" text-anchor="middle" class="ward-label">Ward 1</text>
+                    <text x="62" y="72" text-anchor="middle" class="ward-sub">East (88%)</text>
+
+                    <rect x="125" y="10" width="110" height="100" rx="10" class="ward-zone" data-ward="Ward 2"></rect>
+                    <text x="180" y="55" text-anchor="middle" class="ward-label">Ward 2</text>
+                    <text x="180" y="72" text-anchor="middle" class="ward-sub">Market (79%)</text>
+
+                    <rect x="245" y="10" width="105" height="100" rx="10" class="ward-zone ward-highlight" data-ward="Ward 3"></rect>
+                    <text x="297" y="55" text-anchor="middle" class="ward-label">Ward 3</text>
+                    <text x="297" y="72" text-anchor="middle" class="ward-sub">Farms (92%)</text>
+
+                    <rect x="10" y="125" width="105" height="105" rx="10" class="ward-zone ward-alert" data-ward="Ward 4"></rect>
+                    <text x="62" y="172" text-anchor="middle" class="ward-label">Ward 4</text>
+                    <text x="62" y="189" text-anchor="middle" class="ward-sub">School (64%)</text>
+
+                    <rect x="125" y="125" width="110" height="105" rx="10" class="ward-zone" data-ward="Ward 5"></rect>
+                    <text x="180" y="172" text-anchor="middle" class="ward-label">Ward 5</text>
+                    <text x="180" y="189" text-anchor="middle" class="ward-sub">River (81%)</text>
+
+                    <rect x="245" y="125" width="105" height="105" rx="10" class="ward-zone" data-ward="Ward 6"></rect>
+                    <text x="297" y="172" text-anchor="middle" class="ward-label">Ward 6</text>
+                    <text x="297" y="189" text-anchor="middle" class="ward-sub">MRF Hub (90%)</text>
+
+                    <!-- Animated Route Line -->
+                    <path d="M 62 117 L 180 117 L 297 117 L 297 125" fill="none" stroke="#15803d" stroke-width="3" stroke-dasharray="6 4" class="route-anim" />
+                  </svg>
+                </div>
+
+                <h4 data-i18n="complaintsPanelTitle" style="margin-top: 1rem;">🚨 Complaint Resolution Panel (Open Dumping)</h4>
+                <div id="complaintsPanel" class="complaints-list"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 3: RESOURCE RECOVERY & PROCESSING LOG -->
+          <div class="admin-panel" id="admin-recovery">
+            <div class="panel-head">
+              <div>
+                <h2 data-i18n="recoveryTitle">Resource Recovery &amp; Processing Log</h2>
+                <p class="muted-text" data-i18n="recoverySub">Input vs. Output Tracker for Compost Centers, Biogas Plants, and MRF Scrap Units.</p>
+              </div>
+            </div>
+
+            <!-- Animated Circular Processing Plant (Compost, Biogas, MRF) -->
+            <div class="processing-animation-showcase" style="margin-bottom: 1.5rem;">
+              <div class="panel-head" style="margin-bottom: 0.75rem;">
+                <div>
+                  <h3 data-i18n="plantTitle">⚙️ Live Animated Processing Facilities (Circular Rural Economy)</h3>
+                  <p class="muted-text" data-i18n="plantSub">Real-time simulation of village waste transformation into organic manure, clean biogas, and recycled plastic.</p>
+                </div>
+              </div>
+
+              <div class="plant-units-grid">
+                <!-- Unit 1: Vermicompost Bed -->
+                <div class="plant-unit-card unit-compost">
+                  <div class="unit-head">
+                    <span class="unit-badge">🟢 Unit 1</span>
+                    <strong data-i18n="unit1Title">Community Vermicompost Bed</strong>
+                  </div>
+                  <div class="unit-scene compost-scene">
+                    <div class="steam-vapors">
+                      <span class="vapor v1">~</span>
+                      <span class="vapor v2">~</span>
+                      <span class="vapor v3">~</span>
+                    </div>
+                    <div class="organic-waste-layer">
+                      <span>🥬</span><span>🍌</span><span>🍂</span><span>🍎</span>
+                    </div>
+                    <div class="soil-worms-layer">
+                      <div class="worm w1">🪱</div>
+                      <div class="worm w2">🪱</div>
+                      <div class="soil-humus"></div>
+                    </div>
+                  </div>
+                  <div class="unit-footer" data-i18n="unit1Foot" data-i18n-html="true">
+                    <span>Input: Wet Waste</span>
+                    <strong>➔ Bio-Manure Granules</strong>
+                  </div>
+                </div>
+
+                <!-- Unit 2: Village Biogas Digester (GOBARdhan) -->
+                <div class="plant-unit-card unit-biogas">
+                  <div class="unit-head">
+                    <span class="unit-badge">🟤 Unit 2</span>
+                    <strong data-i18n="unit2Title">GOBARdhan Biogas Digester</strong>
+                  </div>
+                  <div class="unit-scene biogas-scene">
+                    <div class="digester-dome">
+                      <div class="gas-pressure-meter">
+                        <span class="meter-needle"></span>
+                      </div>
+                      <div class="methane-bubbles">
+                        <span class="bubble b1"></span>
+                        <span class="bubble b2"></span>
+                        <span class="bubble b3"></span>
+                        <span class="bubble b4"></span>
+                      </div>
+                      <div class="slurry-slosh"></div>
+                    </div>
+                    <div class="biogas-burner">
+                      <span class="burner-pipe"></span>
+                      <span class="blue-flame">🔥</span>
+                      <small class="flame-label">Clean Biogas</small>
+                    </div>
+                  </div>
+                  <div class="unit-footer" data-i18n="unit2Foot" data-i18n-html="true">
+                    <span>Input: Agri &amp; Cow Dung</span>
+                    <strong>➔ Methane + Bio-Slurry</strong>
+                  </div>
+                </div>
+
+                <!-- Unit 3: MRF Baler & Shredder -->
+                <div class="plant-unit-card unit-mrf">
+                  <div class="unit-head">
+                    <span class="unit-badge">🔵 Unit 3</span>
+                    <strong data-i18n="unit3Title">Material Recovery (MRF) Baler</strong>
+                  </div>
+                  <div class="unit-scene mrf-scene">
+                    <div class="shredder-gears">
+                      <span class="mrf-gear mg1">⚙️</span>
+                      <span class="mrf-gear mg2">⚙️</span>
+                    </div>
+                    <div class="plastic-chute">
+                      <span class="chute-item ci1">🧴</span>
+                      <span class="chute-item ci2">🥫</span>
+                    </div>
+                    <div class="baler-piston">
+                      <div class="piston-shaft"></div>
+                      <div class="compressed-bale">📦 Recycled Bale</div>
+                    </div>
+                  </div>
+                  <div class="unit-footer" data-i18n="unit3Foot" data-i18n-html="true">
+                    <span>Input: Dry Plastic &amp; Metal</span>
+                    <strong>➔ Road-Grade Polymer</strong>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="split-screen">
+              <div class="panel-card">
+                <h3 data-i18n="logFacilityTitle">Log Facility Processing Batch</h3>
+                <form id="processingForm" class="stack-form">
+                  <label>
+                    <span data-i18n="labelFacility">Processing Unit</span>
+                    <select id="procFacility">
+                      <option value="Community Compost Center">Community Compost Center (Wet Waste)</option>
+                      <option value="Village Biogas Plant">Village Biogas Plant (Agri &amp; Dung)</option>
+                      <option value="Material Recovery Facility (MRF)">Material Recovery Facility (Dry Plastic/Metal)</option>
+                    </select>
+                  </label>
+                  <div class="form-row">
+                    <label>
+                      <span data-i18n="labelInputKg">Incoming Segregated Waste (kg)</span>
+                      <input type="number" id="procInputKg" value="500" min="1" required />
+                    </label>
+                    <label>
+                      <span data-i18n="labelOutputKg">Resulting Output (kg / m³)</span>
+                      <input type="number" id="procOutputKg" value="120" min="1" required />
+                    </label>
+                  </div>
+                  <label>
+                    <span data-i18n="labelOutputProduct">Output Product</span>
+                    <input type="text" id="procProduct" value="Organic Compost Manure" required />
+                  </label>
+                  <button type="submit" class="btn btn-primary" data-i18n="btnRecordLog">Record Processing Log</button>
+                </form>
+
+                <div class="compost-stock-box">
+                  <h4 data-i18n="stockTitle">🌱 Compost Stock &amp; Redemption Inventory</h4>
+                  <div class="stock-meter">
+                    <span>Available Manure Bags (10 kg each): <strong id="compostBagsCount">42</strong> bags</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="panel-card">
+                <h3 data-i18n="procHistTitle">Processing History &amp; Conversion Log</h3>
+                <div class="table-wrap">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th data-i18n="thFacility">Facility</th>
+                        <th data-i18n="thInput">Input</th>
+                        <th data-i18n="thOutputCol">Output</th>
+                        <th data-i18n="thProduct">Product</th>
+                        <th data-i18n="thDate">Date</th>
+                      </tr>
+                    </thead>
+                    <tbody id="processingTableBody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 4: WASTE GUIDE & AWARENESS CMS -->
+          <div class="admin-panel" id="admin-cms">
+            <div class="panel-head">
+              <div>
+                <h2 data-i18n="cmsTitle">Waste Guide &amp; Awareness Content Manager</h2>
+                <p class="muted-text" data-i18n="cmsSub">Add or update waste items (synced to offline-first guide) and broadcast SMS/App alerts.</p>
+              </div>
+            </div>
+
+            <div class="split-screen">
+              <div class="panel-card">
+                <h3 data-i18n="cmsAddTitle">Add New Waste Item to Guide</h3>
+                <form id="cmsAddForm" class="stack-form">
+                  <div class="form-row">
+                    <label>
+                      <span data-i18n="labelItemEn">Item Name (English)</span>
+                      <input type="text" id="cmsItemEn" placeholder="e.g., Coconut Shells" required />
+                    </label>
+                    <label>
+                      <span data-i18n="labelItemLocal">Local Label</span>
+                      <input type="text" id="cmsItemHi" placeholder="e.g., नारियल के छिलके" required />
+                    </label>
+                  </div>
+                  <div class="form-row">
+                    <label>
+                      <span data-i18n="labelBinCat">Bin Color &amp; Category</span>
+                      <select id="cmsBin">
+                        <option value="Green">Green — Household Organic (Wet)</option>
+                        <option value="Brown">Brown — Agricultural &amp; Livestock</option>
+                        <option value="Blue">Blue — Recyclable Dry Waste</option>
+                        <option value="Red">Red — Hazardous &amp; E-Waste</option>
+                        <option value="Black">Black — Sanitary &amp; Biomedical</option>
+                      </select>
+                    </label>
+                    <label>
+                      <span data-i18n="labelIcon">Visual Icon (Emoji)</span>
+                      <input type="text" id="cmsIcon" value="🥥" maxlength="4" required />
+                    </label>
+                  </div>
+                  <label>
+                    <span data-i18n="labelInstruction">Disposal Instruction</span>
+                    <input type="text" id="cmsInstruction" placeholder="Crush and add to slow-compost pit or biochar kiln" required />
+                  </label>
+                  <button type="submit" class="btn btn-primary" data-i18n="btnPublishGuide">Publish to Waste Guide</button>
+                </form>
+
+                <hr class="divider" />
+
+                <h3 data-i18n="broadcastTitle">📢 Broadcast Village SMS / App Alert</h3>
+                <form id="broadcastForm" class="stack-form">
+                  <label>
+                    <span data-i18n="labelAlertMsg">Alert Message</span>
+                    <textarea id="broadcastMsg" rows="2" required>Hazardous &amp; E-Waste Collection Van arrives in Ward 3 &amp; Ward 4 tomorrow at 8:00 AM. Keep Red Bin items ready!</textarea>
+                  </label>
+                  <button type="submit" class="btn btn-secondary" data-i18n="btnSendBroadcast">Send SMS &amp; App Broadcast</button>
+                </form>
+
+                <div class="broadcast-history-box">
+                  <h4 data-i18n="recentBroadcastsTitle">📡 Recent Live Broadcasts</h4>
+                  <div id="cmsBroadcastList" class="cms-broadcast-list"></div>
+                </div>
+              </div>
+
+              <div class="panel-card">
+                <div class="panel-head" style="align-items: center; margin-bottom: 0.75rem;">
+                  <h3 data-i18n="publishedGuideTitle" style="margin: 0;">Published Waste Guide Items</h3>
+                  <button type="button" class="btn btn-outline btn-sm" id="btnResetGuide" data-i18n="btnRestoreGuide">🔄 Reset Defaults</button>
+                </div>
+                <div class="table-wrap">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th data-i18n="thIcon">Icon</th>
+                        <th data-i18n="thItem">Item</th>
+                        <th data-i18n="thColorCol">Bin Color</th>
+                        <th data-i18n="thInstructionCol">Disposal Instruction</th>
+                        <th data-i18n="thAction">Action</th>
+                      </tr>
+                    </thead>
+                    <tbody id="cmsTableBody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Reusable Theme-Matched Authentication Card & Modal -->
+  <div id="authModal" class="photo-modal hidden" aria-hidden="true" role="dialog">
+    <div class="photo-modal-backdrop" id="authModalBackdrop"></div>
+    <div class="auth-modal-shell">
+      <button type="button" class="photo-modal-close" id="authModalClose" aria-label="Close login">✕</button>
+      <div id="authModalMount">
+        <div id="sharedAuthCard" class="auth-card theme-villager">
+          <div class="auth-banner">
+            <div class="auth-eco-badge" id="authThemeBadge">
+              <span class="auth-bin-anim">♻️</span>
+              <span class="auth-lock-icon" id="authLockIcon">🔒</span>
+            </div>
+            <div>
+              <span class="auth-pill" data-i18n="authSecureTag">🛡️ Encrypted PHP Session + Bcrypt</span>
+              <h2 id="authCardTitle" data-i18n="authVillagerTitle">Villager &amp; Household Portal</h2>
+              <p id="authCardSub" class="muted-text" data-i18n="authVillagerSub">Sign in or register your household to book pickups, report dumping, and withdraw Green Points.</p>
+            </div>
+          </div>
+
+          <!-- Dual Portal Selector: Villager vs Panchayat Admin -->
+          <div class="auth-portal-tabs" id="authPortalTabs">
+            <button type="button" class="portal-tab active" data-auth-portal="villager" data-i18n="portalVillagerTab">🏡 Villager / Farmer</button>
+            <button type="button" class="portal-tab" data-auth-portal="admin" data-i18n="portalAdminTab">🏛️ Panchayat Admin</button>
+          </div>
+
+          <!-- Mode Switch: Sign In vs Register -->
+          <div class="auth-mode-tabs" id="authModeTabs">
+            <button type="button" class="mode-tab active" data-auth-mode="login" data-i18n="tabSignIn">🔑 Secure Sign In</button>
+            <button type="button" class="mode-tab" data-auth-mode="register" data-i18n="tabRegister">📝 New Registration</button>
+          </div>
+
+          <div id="authErrorBox" class="auth-error-box hidden" role="alert"></div>
+
+          <!-- SIGN IN FORM -->
+          <form id="authLoginForm" class="stack-form auth-form-panel active">
+            <label>
+              <span data-i18n="labelLoginId">Username or Mobile Number</span>
+              <input type="text" id="loginIdentifier" placeholder="ramesh or admin" autocomplete="username" required />
+            </label>
+            <label>
+              <span data-i18n="labelPassword">Password</span>
+              <div class="password-input-wrap">
+                <input type="password" id="loginPassword" placeholder="Enter password" autocomplete="current-password" required />
+                <button type="button" class="btn-eye-toggle" data-toggle-pwd="loginPassword" aria-label="Show password">👁️</button>
+              </div>
+            </label>
+
+            <button type="submit" class="btn btn-primary auth-submit-btn" id="btnAuthLoginSubmit">
+              <span data-i18n="btnSignIn">🔑 Sign In Securely</span>
+            </button>
+
+            <div class="auth-demo-box">
+              <span class="demo-hint" id="authDemoHint" data-i18n="demoVillagerHint">Demo Villager: <strong>ramesh</strong> / <strong>Village@123</strong></span>
+              <button type="button" class="btn-fill-demo" id="btnFillDemo" data-i18n="btnFillDemo">⚡ Auto-Fill Demo</button>
+            </div>
+          </form>
+
+          <!-- REGISTRATION FORM -->
+          <form id="authRegisterForm" class="stack-form auth-form-panel">
+            <div class="form-row">
+              <label>
+                <span data-i18n="labelFullName">Full Name</span>
+                <input type="text" id="regName" placeholder="e.g., Suresh Gowda" required />
+              </label>
+              <label>
+                <span data-i18n="labelRole">Role</span>
+                <select id="regRole">
+                  <option value="Villager" data-i18n="roleVillager">Villager</option>
+                  <option value="Farmer" selected data-i18n="roleFarmer">Farmer</option>
+                  <option value="Shopkeeper" data-i18n="roleShopkeeper">Shopkeeper</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="form-row">
+              <label>
+                <span data-i18n="labelUsername">Username</span>
+                <input type="text" id="regUsername" placeholder="e.g., suresh_w2" pattern="[a-zA-Z0-9_.\-]{3,32}" required />
+              </label>
+              <label>
+                <span data-i18n="labelPhone">Mobile Number</span>
+                <input type="tel" id="regPhone" placeholder="e.g., 9876501234" required />
+              </label>
+            </div>
+
+            <div class="form-row" id="regWardHouseRow">
+              <label>
+                <span data-i18n="labelWard">Village Ward</span>
+                <select id="regWard">
+                  <option value="Ward 1">Ward 1 (East)</option>
+                  <option value="Ward 2">Ward 2 (Market)</option>
+                  <option value="Ward 3" selected>Ward 3 (Farm Belt)</option>
+                  <option value="Ward 4">Ward 4 (School Road)</option>
+                  <option value="Ward 5">Ward 5 (River Side)</option>
+                  <option value="Ward 6">Ward 6 (North)</option>
+                </select>
+              </label>
+              <label>
+                <span data-i18n="labelHouse">House / Plot No.</span>
+                <input type="text" id="regHouse" placeholder="e.g., H-214" required />
+              </label>
+            </div>
+
+            <div id="regAdminCodeGroup" class="auth-admin-code-box hidden">
+              <label>
+                <span data-i18n="labelAdminCode">🏛️ Gram Panchayat Officer Verification Code</span>
+                <input type="text" id="regAdminCode" placeholder="Enter official code (e.g., SWACHH-ADMIN-2026)" />
+              </label>
+              <small class="muted-text" data-i18n="adminCodeHint">Official Demo Code: <strong>SWACHH-ADMIN-2026</strong></small>
+            </div>
+
+            <label>
+              <span data-i18n="labelCreatePassword">Create Password (min 6 chars)</span>
+              <div class="password-input-wrap">
+                <input type="password" id="regPassword" minlength="6" placeholder="Strong password" autocomplete="new-password" required />
+                <button type="button" class="btn-eye-toggle" data-toggle-pwd="regPassword" aria-label="Show password">👁️</button>
+              </div>
+              <div class="pwd-strength-wrap">
+                <div class="pwd-strength-track"><div class="pwd-strength-fill" id="regStrengthFill"></div></div>
+                <small id="regStrengthLabel" class="muted-text" data-i18n="pwdStrengthHint">Use letters + numbers + symbol</small>
+              </div>
+            </label>
+
+            <button type="submit" class="btn btn-primary auth-submit-btn" id="btnAuthRegisterSubmit">
+              <span data-i18n="btnCreateAccount">🌱 Register &amp; Claim 100 Bonus Points</span>
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Photo Evidence Modal Lightbox -->
+  <div id="photoModal" class="photo-modal hidden" aria-hidden="true" role="dialog">
+    <div class="photo-modal-backdrop" id="photoModalBackdrop"></div>
+    <div class="photo-modal-content">
+      <button type="button" class="photo-modal-close" id="photoModalClose" aria-label="Close photo preview">✕</button>
+      <div class="photo-modal-header">
+        <h3 id="photoModalTitle">Dumping Site Photo Evidence</h3>
+        <p id="photoModalSub" class="muted-text">User uploaded geo-tagged evidence</p>
+      </div>
+      <div class="photo-modal-body">
+        <img id="photoModalImg" src="" alt="Dumping Site Evidence" />
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <!-- Language Packs -->
+  <script src="locales/english.js"></script>
+  <script src="locales/hindi.js"></script>
+  <script src="locales/kannada.js"></script>
+  <script src="locales/telugu.js"></script>
+  <script src="locales/tamil.js"></script>
+  <script src="locales/marathi.js"></script>
+  <script src="locales/bengali.js"></script>
+  <script src="locales/gujarati.js"></script>
+  <script src="locales/punjabi.js"></script>
+  <script src="locales/malayalam.js"></script>
+  <script src="locales/odia.js"></script>
+
+  <!-- Core Data & App Logic -->
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>

@@ -626,6 +626,9 @@
                   <button type="button" class="sample-chip" data-sample="roadside" data-i18n="chipRoad">🛣️ Roadside Plastic</button>
                   <button type="button" class="sample-chip" data-sample="farm" data-i18n="chipFarm">🌾 Farm Perimeter</button>
                 </div>
+                <button type="button" class="btn btn-outline btn-sm evidence-explorer-open" id="openEvidenceExplorer">
+                  <span>📁 Open Evidence File Explorer</span>
+                </button>
               </div>
             </div>
 
@@ -1322,6 +1325,40 @@
       </div>
       <div class="photo-modal-body">
         <img id="photoModalImg" src="" alt="Dumping Site Evidence" />
+      </div>
+    </div>
+
+    <!-- Evidence File Explorer -->
+    <div id="evidenceExplorerModal" class="photo-modal evidence-explorer-modal hidden" aria-hidden="true" role="dialog">
+      <div class="photo-modal-backdrop" id="evidenceExplorerBackdrop"></div>
+      <div class="photo-modal-content evidence-explorer-shell" role="document">
+        <button type="button" class="photo-modal-close" id="evidenceExplorerClose" aria-label="Close evidence file explorer">✕</button>
+        <div class="evidence-explorer-header">
+          <div>
+            <span class="section-tag">Evidence Library</span>
+            <h3>📁 Dumping Report File Explorer</h3>
+          </div>
+          <div class="evidence-view-toggle" aria-label="Choose file view">
+            <button type="button" class="evidence-view-btn active" data-evidence-view="grid" title="Grid view">▦</button>
+            <button type="button" class="evidence-view-btn" data-evidence-view="list" title="List view">☰</button>
+          </div>
+        </div>
+        <div class="evidence-explorer-toolbar">
+          <label class="evidence-search-wrap" for="evidenceSearchInput">
+            <span aria-hidden="true">⌕</span>
+            <input type="search" id="evidenceSearchInput" placeholder="Search complaint, ward or location..." autocomplete="off" />
+          </label>
+          <select id="evidenceTypeFilter" class="evidence-filter" aria-label="Filter evidence type">
+            <option value="all">All evidence</option>
+            <option value="uploaded">Uploaded photos</option>
+            <option value="sample">Sample photos</option>
+          </select>
+        </div>
+        <div class="evidence-explorer-meta">
+          <span id="evidenceExplorerCount">0 files</span>
+          <button type="button" class="evidence-refresh-btn" id="evidenceExplorerRefresh">↻ Refresh</button>
+        </div>
+        <div class="evidence-file-grid" id="evidenceFileGrid"></div>
       </div>
     </div>
   </div>

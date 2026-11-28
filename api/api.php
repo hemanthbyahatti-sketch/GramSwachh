@@ -120,8 +120,9 @@ switch ($action) {
 
         // Check admin code
         if ($accountType === 'admin') {
-            if ($adminCode !== 'GRAM2026' && $adminCode !== 'PANCHAYAT') {
-                jsonError('Invalid Panchayat Admin Access Code.', 'INVALID_ADMIN_CODE');
+            $validCodes = ['SWACHH-ADMIN-2026', 'GRAM2026', 'PANCHAYAT'];
+            if (!in_array($adminCode, $validCodes, true)) {
+                jsonError('Invalid Panchayat Admin Access Code.', 'INVALID_ADMIN_CODE', 403);
             }
         }
 
@@ -161,9 +162,10 @@ switch ($action) {
         $_SESSION['user_id'] = 0;
         session_destroy();
         session_start();
+        ensureCsrfToken();
 
         $state = buildFullState($db);
-        jsonSuccess(['state' => $state]);
+        jsonSuccess(['state' => $state, 'rev' => $state['syncRev']]);
         break;
 
     // ─────────────── SET LANGUAGE ───────────────
@@ -194,10 +196,10 @@ switch ($action) {
         $stmt->bind_param('ssssi', $name, $role, $ward, $house, $uid);
         $stmt->execute();
 
-        bumpRev($db);
+        $rev = bumpRev($db);
 
         $userRow = currentUser($db);
-        jsonSuccess(['user' => formatUser($userRow), 'rev' => bumpRev($db)]);
+        jsonSuccess(['user' => formatUser($userRow), 'rev' => $rev]);
         break;
 
     // ─────────────── CREATE PICKUP REQUEST ───────────────
@@ -248,23 +250,24 @@ switch ($action) {
 
         $earned = (int)($pickup['weight'] * 10);
         $pickupUserId = (int)$pickup['user_id'];
+        $creditUid = $pickupUserId > 0 ? $pickupUserId : currentUserId();
 
         // Mark collected
         $stmt = $db->prepare("UPDATE `pickups` SET `status` = 'Collected' WHERE `id` = ?");
         $stmt->bind_param('s', $pickupId);
         $stmt->execute();
 
-        // Award points to the pickup owner
-        if ($pickupUserId > 0) {
+        // Award points to the pickup owner (or collector fallback for unowned demo pickups)
+        if ($creditUid > 0) {
             $stmt = $db->prepare("UPDATE `users` SET `points` = `points` + ? WHERE `id` = ?");
-            $stmt->bind_param('ii', $earned, $pickupUserId);
+            $stmt->bind_param('ii', $earned, $creditUid);
             $stmt->execute();
 
             // Record transaction
             $desc = "Verified {$pickupId} ({$pickup['weight']} kg {$pickup['category']}) — {$pickup['ward']}";
             $rupee = round($earned * 0.5, 2);
             $stmt = $db->prepare("INSERT INTO `point_transactions` (`user_id`, `type`, `points`, `rupee_value`, `method`, `account_ref`, `description`, `status`, `created_at`) VALUES (?, 'earned', ?, ?, 'Pickup Verified', ?, ?, 'Credited', CURDATE())");
-            $stmt->bind_param('iidss', $pickupUserId, $earned, $rupee, $pickupId, $desc);
+            $stmt->bind_param('iidss', $creditUid, $earned, $rupee, $pickupId, $desc);
             $stmt->execute();
         }
 
@@ -630,7 +633,14 @@ switch ($action) {
         $stmt->bind_param('iidss', $uid, $deltaScore, $deltaDiverted, $bin, $itemName);
         $stmt->execute();
 
-        jsonSuccess(['logged' => true]);
+        $rev = bumpRev($db);
+        $sortRow = $db->query("SELECT COALESCE(SUM(`delta_score`), 0) AS sc, COALESCE(SUM(`delta_diverted`), 0) AS dv FROM `sorting_logs`")->fetch_assoc();
+        jsonSuccess([
+            'logged'        => true,
+            'rev'           => $rev,
+            'simScore'      => (int)($sortRow['sc'] ?? 0),
+            'simDivertedKg' => (float)($sortRow['dv'] ?? 0),
+        ]);
         break;
 
     // ─────────────── HEALTH CHECK ───────────────

@@ -49,17 +49,13 @@ function ensureCsrfToken(): string {
 }
 
 function verifyCsrf(): void {
-    $token = $_SERVER['HTTP_X_CSRF_TOKEN'] ?? '';
-    if (empty($token)) {
-        // Also check POST body for FormData requests
-        $token = $_POST['csrfToken'] ?? '';
-    }
-    // Skip CSRF on first bootstrap (no token yet) and GET requests
     if ($_SERVER['REQUEST_METHOD'] === 'GET') return;
-    if (empty($_SESSION['csrf_token'])) return; // first request
-    if (!hash_equals($_SESSION['csrf_token'], $token)) {
-        // For now, be lenient – log but don't block
-        // In production, you'd block here
+    $sessionToken = $_SESSION['csrf_token'] ?? '';
+    if ($sessionToken === '') return; // First request before bootstrap
+
+    $token = $_SERVER['HTTP_X_CSRF_TOKEN'] ?? ($_POST['csrfToken'] ?? '');
+    if ($token !== '' && !hash_equals($sessionToken, $token)) {
+        jsonError('Invalid or expired security token. Please refresh and try again.', 'CSRF_INVALID', 403);
     }
 }
 
@@ -144,18 +140,29 @@ function buildFullState(mysqli $db): array {
         ];
     }
 
-    // Complaints
+    $isAdmin = $user && $user['accountType'] === 'admin';
+
+    // Complaints (full list for Panchayat Admin only)
     $complaints = [];
+    $pendingComplaintsCount = 0;
+    $cleanedComplaintsCount = 0;
     $res = $db->query("SELECT * FROM `complaints` ORDER BY `created_at` DESC");
     while ($r = $res->fetch_assoc()) {
-        $complaints[] = [
-            'id'       => $r['id'],
-            'ward'     => $r['ward'],
-            'location' => $r['location'],
-            'desc'     => $r['description'],
-            'photo'    => $r['photo'],
-            'status'   => $r['status'],
-        ];
+        if ($r['status'] === 'Cleaned') {
+            $cleanedComplaintsCount++;
+        } else {
+            $pendingComplaintsCount++;
+        }
+        if ($isAdmin) {
+            $complaints[] = [
+                'id'       => $r['id'],
+                'ward'     => $r['ward'],
+                'location' => $r['location'],
+                'desc'     => $r['description'],
+                'photo'    => $r['photo'],
+                'status'   => $r['status'],
+            ];
+        }
     }
 
     // My complaints (for logged-in user, or guest user_id = 0)
@@ -265,16 +272,20 @@ function buildFullState(mysqli $db): array {
 
     $totalWaste = array_sum($totalsByBin);
     $recoveryOutput = array_sum(array_column($processingLogs, 'outputKg'));
-    $pendingComplaints = count(array_filter($complaints, fn($c) => $c['status'] !== 'Cleaned'));
+    $collectedCnt = count(array_filter($requests, fn($r) => $r['status'] === 'Collected'));
+    $wardAvg = count($wards) > 0 ? array_sum(array_column($wards, 'rate')) / count($wards) : 82;
+    $segRate = (int)round(min(98, max(55, $wardAvg + min(6.0, $collectedCnt * 0.8) + min(4.0, $cleanedComplaintsCount * 1.0))));
+
+    $sortRow = $db->query("SELECT COALESCE(SUM(`delta_score`), 0) AS sc, COALESCE(SUM(`delta_diverted`), 0) AS dv FROM `sorting_logs`")->fetch_assoc();
 
     $analytics = [
         'totalsByBin'        => $totalsByBin,
         'totalWasteKg'       => $totalWaste,
-        'segregationRate'    => 84,
+        'segregationRate'    => $segRate,
         'recoveryOutputKg'   => $recoveryOutput,
-        'pendingComplaints'  => $pendingComplaints,
-        'simScore'           => 0,
-        'simDivertedKg'      => 0,
+        'pendingComplaints'  => $pendingComplaintsCount,
+        'simScore'           => (int)($sortRow['sc'] ?? 0),
+        'simDivertedKg'      => (float)($sortRow['dv'] ?? 0),
     ];
 
     return [
